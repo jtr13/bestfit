@@ -43,7 +43,7 @@ th:first-child,td:first-child{text-align:left;font-family:system-ui,-apple-syste
 tbody tr:last-child td{border-bottom:2px solid var(--ink)}
 tr.cur td{background:#eef6f7}td.sse{font-weight:600}
 .sigma{font-style:normal}
-.notes{padding:10px 12px}.notes h2{margin:0}.notes p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
+.notes{padding:10px 12px}.notes ol{margin:5px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.4}.notes li+li{margin-top:5px}.notes h2{margin:0}.notes p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
 @media(max-width:900px){.main{grid-template-columns:1fr}.plot{height:320px}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.plot{height:320px}}
 @media(max-width:520px){aside{grid-template-columns:1fr}.plot{height:280px}.group{min-width:100%}}
 </style></head><body><main class="wrap">
@@ -66,18 +66,18 @@ tr.cur td{background:#eef6f7}td.sse{font-weight:600}
 <label><input id="showLS" type="checkbox"> Least-squares line</label>
 </div></div>
 <div class="plot"><canvas id="plot" role="img" aria-label="Scatterplot of six listings with the current line"></canvas></div>
-<div class="legend"><span><i class="dot"></i>Listings A–F</span><span><i class="key" style="border-color:var(--line)"></i>Your line</span><span id="lgA"><i class="key" style="border-color:var(--gray);border-top-style:dashed"></i>Line A</span><span id="lgRes"><i class="key" style="border-color:var(--red);border-top-width:2px;border-top-style:dashed"></i>Residual e = y − ŷ</span><span id="lgLS" hidden><i class="key" style="border-color:var(--ls)"></i>Least-squares line</span></div>
+<div class="legend"><span><i class="dot"></i>Listings A–F</span><span><i class="key" style="border-color:var(--line)"></i>Your line</span><span id="lgA"><i class="key" style="border-color:var(--gray);border-top-style:dashed"></i>Line A</span><span id="lgRes"><i class="key" style="border-color:var(--red);border-top-width:2px"></i>Residual e = y − ŷ <span style="color:var(--muted)">(shifted slightly left or right so residuals at the same x don't overlap)</span></span><span id="lgLS" hidden><i class="key" style="border-color:var(--ls)"></i>Least-squares line <b id="lsStats" style="color:var(--ls)"></b></span></div>
 </section>
 <section class="tablecard"><table><thead><tr><th>Listing</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>Σ<i>e<sub>i</sub></i></th><th>Σ<i>e<sub>i</sub></i><sup>2</sup></th></tr></thead>
 <tbody id="tb"></tbody></table></section></div>
 <aside>
 <section class="card"><h2>Your line</h2><div class="eq" id="eq"></div><p><i>x</i> = floor area in hundreds of sq ft</p></section>
-<section class="card" aria-live="polite"><h2>Sum of squared residuals</h2><div class="big" id="sse"></div>
-<dl><dt>Sum of residuals Σe</dt><dd id="se"></dd><dt>Line A Σe²</dt><dd>250,000</dd><dt>Smallest Σe² so far</dt><dd id="best"></dd></dl><p id="bestAt"></p></section>
 <section class="notes"><h2>Try it</h2>
-<p>Hold the slope at 100 and change only the intercept. Where is Σe² smallest?</p>
-<p>Now keep that intercept and change the slope. Where is Σe² smallest now?</p>
-<p>Watch Σe as you move the line. Why can't it tell you which line fits best?</p></section>
+<ol>
+<li>Change the intercept (<i>a</i>). What happens to Σe?</li>
+<li>Change the slope (<i>b</i>). What happens to Σe?</li>
+<li>Experiment changing both the slope and the intercept. What values for <i>a</i> and <i>b</i> minimize Σe²?</li>
+</ol></section>
 </aside></div>
 
 
@@ -95,7 +95,6 @@ const xb=D.reduce((s,d)=>s+d[1],0)/D.length,yb=D.reduce((s,d)=>s+d[2],0)/D.lengt
 const LS={b:D.reduce((s,d)=>s+(d[1]-xb)*(d[2]-yb),0)/D.reduce((s,d)=>s+(d[1]-xb)**2,0)};LS.a=yb+LS.b*(6-xb);
 const fmt=v=>(v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('en-US');
 const res=L=>D.map(d=>d[2]-(L.a+L.b*(d[1]-6)));
-let best=null;
 function cur(){return{a:+$('a').value,b:+$('b').value};}
 function rowHTML(name,L,cls){const e=res(L),s=e.reduce((p,q)=>p+q,0),s2=e.reduce((p,q)=>p+q*q,0);
 return `<tr class="${cls}"><td>${name}</td>${e.map(v=>`<td>${fmt(v)}</td>`).join('')}<td>${fmt(s)}</td><td class="sse">${fmt(s2)}</td></tr>`;}
@@ -104,9 +103,7 @@ const L=cur(),e=res(L),s=e.reduce((p,q)=>p+q,0),s2=e.reduce((p,q)=>p+q*q,0);
 $('aOut').textContent=L.a;$('bOut').textContent=L.b;
 const sg=L.b<0?'−':'+';
 $('eq').textContent=`ŷ = ${L.a} ${sg} ${Math.abs(L.b)}(x − 6)`;
-$('sse').textContent=fmt(s2);$('se').textContent=fmt(s);
-if(!best||s2<best.s2)best={s2,a:L.a,b:L.b};
-$('best').textContent=fmt(best.s2);$('bestAt').textContent=`Smallest so far at a = ${best.a}, b = ${best.b}`;
+{const e2=res(LS);$('lsStats').textContent=`Σe = ${fmt(e2.reduce((p,q)=>p+q,0))}, Σe² = ${fmt(e2.reduce((p,q)=>p+q*q,0))}`;}
 $('tb').innerHTML=rowHTML('Line A',LA,'')+rowHTML('Your line',L,'cur');
 for(const[k,id]of[['showA','lgA'],['showRes','lgRes'],['showLS','lgLS']])$(id).hidden=!$(k).checked;
 draw();}
@@ -133,9 +130,10 @@ const L=cur();
 if($('showLS').checked)line(LS,'#dfb546',3);
 if($('showA').checked)line(LA,'#8a93a3',2,[7,5]);
 line(L,'#168092',3);
-// residual segments: vertical from each point's center to the line
-if($('showRes').checked){D.forEach(d=>{const px=X(d[1]),yh=L.a+L.b*(d[1]-6);
-ctx.strokeStyle='#bd3545';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,Y(d[2]));ctx.lineTo(px,Y(yh));ctx.stroke();ctx.setLineDash([]);});}
+// residual segments: the two points at each x share a vertical, so the lower point's residual sits 2px left
+// and the upper point's 2px right; both still start inside the dot (radius 4)
+if($('showRes').checked){D.forEach((d,i)=>{const px=X(d[1])+(i%2?2:-2),yh=L.a+L.b*(d[1]-6);
+ctx.strokeStyle='#bd3545';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,Y(d[2]));ctx.lineTo(px,Y(yh));ctx.stroke();ctx.setLineDash([]);});}
 ctx.restore();
 // points + labels
 D.forEach((d,i)=>{const px=X(d[1]),py=Y(d[2]);ctx.beginPath();ctx.arc(px,py,4,0,2*Math.PI);ctx.fillStyle='#205681';ctx.fill();
@@ -147,7 +145,7 @@ const clamp=(el,v)=>Math.min(+el.max,Math.max(+el.min,v));
 for(const id of['a','b'])$(id).addEventListener('input',update);
 for(const id of['showRes','showA','showLS'])$(id).addEventListener('change',update);
 document.querySelectorAll('.step').forEach(btn=>btn.addEventListener('click',()=>{const el=$(btn.dataset.t);el.value=clamp(el,+el.value+ +btn.dataset.d);update();}));
-$('reset').addEventListener('click',()=>{$('a').value=LA.a;$('b').value=LA.b;best=null;update();});
+$('reset').addEventListener('click',()=>{$('a').value=LA.a;$('b').value=LA.b;update();});
 const ro=new ResizeObserver(draw);ro.observe($('plot'));
 update();
 }
