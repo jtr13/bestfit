@@ -7,8 +7,8 @@
 header{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}h1{font:600 28px/1.2 Georgia,serif;margin:0;letter-spacing:-.02em}header p{color:var(--muted);margin:0}.problem i{white-space:nowrap}
 .problem{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
 .controls,.card,.stage,.notes,.tablecard{background:var(--surface);border:1px solid var(--rule);border-radius:10px}
-.controls{display:flex;flex-wrap:wrap;gap:12px 24px;padding:10px 14px;align-items:end}
-.group{flex:1;min-width:240px}
+.controls{display:grid;gap:12px;padding:10px 12px}
+.group{min-width:0}
 label,h2{display:block;font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .hint{text-transform:none;letter-spacing:normal;font-weight:400}
 .row{display:flex;align-items:center;gap:8px;margin-top:2px}
@@ -17,14 +17,14 @@ output,dd,.mono,td{font-family:ui-monospace,Menlo,Consolas,monospace;font-varian
 output{min-width:5ch;font-size:18px;text-align:right}
 button{cursor:pointer;font:inherit;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--ink);padding:2px 9px}
 button:hover{border-color:var(--muted)}.step{font-size:16px;line-height:1;padding:5px 10px;color:var(--muted)}
-#reset{background:var(--ink);color:#fff;padding:9px 17px;align-self:center}
+#reset{background:var(--ink);color:#fff;padding:5px 12px;font-size:14px;justify-self:start}
 :focus-visible{outline:3px solid var(--line);outline-offset:3px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:start}.left{display:grid;gap:10px;min-width:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:10px;align-items:start}.left{display:grid;gap:10px;min-width:0}
 .stage{padding:10px 14px;min-width:0}.stage h2{margin:0}.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 18px}
 .visibility{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}
 .visibility label{display:flex;align-items:center;gap:7px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);font-size:15px}
 .visibility input{width:17px;height:17px;accent-color:var(--line)}
-.plot{position:relative;height:clamp(240px,calc(100dvh - 425px),460px);width:100%;margin-top:2px}
+.plot{position:relative;height:clamp(260px,calc(100dvh - 345px),560px);width:100%;margin-top:2px}
 canvas{width:100%;height:100%;display:block}
 .legend{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;margin-top:4px}
 .key{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
@@ -44,19 +44,12 @@ tbody tr:last-child td{border-bottom:2px solid var(--ink)}
 tr.cur td{background:#eef6f7}td.sse{font-weight:600}
 .sigma{font-style:normal}
 .notes{padding:10px 12px}.notes ol{margin:5px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.4}.notes li+li{margin-top:5px}.notes h2{margin:0}.notes p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
-@media(max-width:900px){.main{grid-template-columns:1fr}.plot{height:320px}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.plot{height:320px}}
-@media(max-width:520px){aside{grid-template-columns:1fr}.plot{height:280px}.group{min-width:100%}}
+@media(max-width:900px){.main{grid-template-columns:1fr}.plot{height:320px}aside{display:contents}aside .controls{order:-2}aside .card{order:-1}.notes{order:1}}
+@media(max-width:520px){.plot{height:280px}}
 </style></head><body><main class="wrap">
 <header><h1>Find the Best-Fitting Line</h1><p>Apartment rents: which line makes the squared residuals smallest?</p></header>
 <p class="problem">Six apartment listings: floor area <i>x</i> (hundreds of sq ft) and monthly asking rent <i>y</i>. Start with Line A, ŷ = 2200 + 100(<i>x</i> − 6), and change the intercept <i>a</i> and slope <i>b</i>.</p>
 
-<section class="controls" aria-label="Line controls">
-<div class="group"><label for="a">Intercept <i class="hint">a</i> <span class="hint">(ŷ at x = 6, i.e., 600 sq ft)</span></label>
-<div class="row"><button class="step" data-t="a" data-d="-10" aria-label="Decrease intercept by 10">−</button><input id="a" type="range" min="1600" max="2800" step="10" value="2200"><button class="step" data-t="a" data-d="10" aria-label="Increase intercept by 10">+</button><output id="aOut" for="a">2200</output></div></div>
-<div class="group"><label for="b">Slope <i class="hint">b</i> <span class="hint">($ per 100 sq ft)</span></label>
-<div class="row"><button class="step" data-t="b" data-d="-10" aria-label="Decrease slope by 10">−</button><input id="b" type="range" min="-200" max="600" step="10" value="100"><button class="step" data-t="b" data-d="10" aria-label="Increase slope by 10">+</button><output id="bOut" for="b">100</output></div></div>
-<button id="reset">Reset to Line A</button>
-</section>
 
 <div class="main"><div class="left"><section class="stage">
 <div class="tools"><h2>Monthly asking rent vs. floor area</h2>
@@ -71,6 +64,13 @@ tr.cur td{background:#eef6f7}td.sse{font-weight:600}
 <section class="tablecard"><table><thead><tr><th>Listing</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>Σ<i>e<sub>i</sub></i></th><th>Σ<i>e<sub>i</sub></i><sup>2</sup></th></tr></thead>
 <tbody id="tb"></tbody></table></section></div>
 <aside>
+<section class="controls" aria-label="Line controls">
+<div class="group"><label for="a">Intercept <i class="hint">a</i> <span class="hint">(ŷ at x = 6, i.e., 600 sq ft)</span></label>
+<div class="row"><button class="step" data-t="a" data-d="-10" aria-label="Decrease intercept by 10">−</button><input id="a" type="range" min="1600" max="2800" step="10" value="2200"><button class="step" data-t="a" data-d="10" aria-label="Increase intercept by 10">+</button><output id="aOut" for="a">2200</output></div></div>
+<div class="group"><label for="b">Slope <i class="hint">b</i> <span class="hint">($ per 100 sq ft)</span></label>
+<div class="row"><button class="step" data-t="b" data-d="-10" aria-label="Decrease slope by 10">−</button><input id="b" type="range" min="-200" max="600" step="10" value="100"><button class="step" data-t="b" data-d="10" aria-label="Increase slope by 10">+</button><output id="bOut" for="b">100</output></div></div>
+<button id="reset">Reset to Line A</button>
+</section>
 <section class="card"><h2>Your line</h2><div class="eq" id="eq"></div><p><i>x</i> = floor area in hundreds of sq ft</p></section>
 <section class="notes"><h2>Try it</h2>
 <ol>
